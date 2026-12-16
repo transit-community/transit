@@ -12,6 +12,66 @@ bumps the version files in lockstep.
 
 ## [Unreleased]
 
+### Security
+- **`russh` 0.65.4** (from 0.65.1). Three of upstream's fixes are in the
+  SSH client Transit uses. GHSA-66vf-xq4p-pg7q: the client accepted a host
+  key and signature of an algorithm other than the one negotiated, so a
+  server could present a key type outside Transit's host-key algorithm
+  list; the key still went through TOFU and the changed-key check.
+  GHSA-ppq4-8rhp-9xrq: a malicious server could grow the client's memory
+  without bound before authentication. GHSA-7qgr-cjxw-6vjf: the client
+  accepted channel-open confirmations and failures for channels that were
+  not waiting for one. The remaining advisories in these releases are in
+  `russh-config` (not in Transit's tree) and russh's SSH agent and server
+  code, which Transit does not run.
+- **`rsa` 0.10.0** (from 0.10.0-rc.18, through `russh`) is the first
+  release patched for the Marvin timing attack, RUSTSEC-2023-0071. The
+  `cargo deny` ignore for that advisory is removed.
+- **`p521` 0.14.1 and `ecdsa` 0.17.1** (RUSTSEC-2026-0662; the previous
+  releases were yanked): a P-521 private key could be recovered from
+  deterministic signatures over prehashes of 66 bytes or more. SSH P-521
+  signatures are made over a 64-byte SHA-512 digest, which the advisory
+  lists as unaffected, so it does not call for rotating keys used with
+  Transit.
+- **`serde_json` 1.0.157**: RUSTSEC-2026-0650 (stack overflow when parsing
+  a `Value` from untrusted input), RUSTSEC-2026-0649 and RUSTSEC-2026-0659.
+- **`etherparse` 0.21.1** (RUSTSEC-2026-0596): out-of-bounds read when
+  iterating the IPv6 extension headers of a laxly parsed packet. The PCaps
+  dissector uses the lax parser but does not iterate extension headers.
+- **`url` 2.5.9** (RUSTSEC-2026-0592): stack overflow in `Url::origin()`
+  on nested `blob:` URLs.
+- **`curve25519-dalek`** (RUSTSEC-2026-0620, wrong results from the
+  AVX-512 backend): 5.0.0 moves to 5.1.0, and 4.1.3, which has no patched
+  4.x release, leaves the tree with the `age` update below. Transit's
+  builds never enabled that backend.
+- **`cookie` 0.18.3** (RUSTSEC-2026-0594): nonce reuse in private cookies
+  after `fork()`. It reaches the tree through Tauri; Transit uses no
+  private cookie jar.
+- Replaced yanked releases: `serde`, `serde_core` and `serde_derive`
+  1.0.230, `pin-project-lite` 0.2.19.
+- **Build tooling only:** `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m,
+  GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), `ws` 8.23.3
+  (GHSA-37g9-w4hg-h9qr), `semver` 7.8.6 (GHSA-rfgr-cjwv-66j6), `minimatch`
+  11.0.13 (GHSA-3924-r96c-gp9w), and `tar` 8.1.9, pinned through npm
+  `overrides` because no 7.x release fixes the open node-tar advisories.
+  They sit under the linter, the test DOM and the licence checker and are
+  not part of the shipped app.
+
+### Changed
+- **`age` 0.13** (from 0.11) for passphrase-encrypted session export. The
+  file format is unchanged: an export still decrypts with `age -d`. The
+  move drops twenty crates of the previous RustCrypto generation from the
+  tree, and with them the `cargo deny` ignore for `proc-macro-error2`.
+- Routine dependency updates: `@hookform/resolvers` 7.0.9,
+  `@testing-library/jest-dom` 8.0.0, the monthly npm group (minor and
+  patch updates, including Vite 8.4.0, ESLint 10.16.0 and TanStack Query
+  5.108.4), the monthly cargo group (`zeroize`, `anyhow`, `regex`,
+  `bytes`, `uuid`, `rand`, `trybuild`), and the CI `install-action` pin.
+- **Tauri stays on 2.12.** Tauri 2.13 raises its minimum Rust version and
+  changes the Linux webview crates, and its npm packages and crates have
+  to move together, so it is left for a change of its own. Dependabot now
+  holds `@tauri-apps/api` and `@tauri-apps/cli` below 2.13 until then.
+
 ## [6.5.12] - 2026-11-14
 
 Dependabot updates and security patches.
