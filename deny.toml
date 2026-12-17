@@ -47,8 +47,6 @@ ignore = [
     "RUSTSEC-2025-0081",  # unic-char-property
     "RUSTSEC-2025-0098",  # unic-ucd-version
     "RUSTSEC-2025-0100",  # unic-ucd-ident
-    # proc-macro-error — unmaintained, transitive via tauri-build / wry / tao.
-    "RUSTSEC-2024-0370",
     # serial 0.4 — unmaintained (2017), non-optional transitive of
     # portable-pty 0.8.1, which transit_localpty PINS deliberately:
     # portable-pty 0.9.0 added PSUEDOCONSOLE_INHERIT_CURSOR to its ConPTY
@@ -61,18 +59,6 @@ ignore = [
     # portable-pty makes INHERIT_CURSOR optional (or we ship a DSR
     # auto-responder) and the pin can move forward off 0.8.x.
     "RUSTSEC-2017-0008",
-    # gtk3-rs family unmaintained (Linux WebKitGTK stack pulls these in).
-    # Awaiting upstream Tauri to migrate the Linux backend to gtk4-rs.
-    "RUSTSEC-2024-0411",
-    "RUSTSEC-2024-0412",
-    "RUSTSEC-2024-0413",
-    "RUSTSEC-2024-0414",
-    "RUSTSEC-2024-0415",
-    "RUSTSEC-2024-0416",
-    "RUSTSEC-2024-0417",
-    "RUSTSEC-2024-0418",
-    "RUSTSEC-2024-0419",
-    "RUSTSEC-2024-0420",
     # ttf-parser — unmaintained (author stepped back from his Rust font
     # crates; RUSTSEC-2026-0192). Transitive via fontdb (src/fonts.rs
     # read-only OS monospace-font enumeration for the terminal font picker).

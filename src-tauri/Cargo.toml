@@ -19,16 +19,20 @@ members = [
 version = "6.5.12"
 edition = "2021"
 # The oldest toolchain Transit actually builds on, derived from the highest
-# MSRV in our own dependency graph (tauri → plist, plus image/time/darling/
-# serde_what-have-you all sit at 1.88). It was 1.77.2 until 2026-08-20, which
-# was fiction — 167 resolved deps already demanded more, so a 1.77.2 build
-# died in cargo before touching our code. The toolchain CI and dev actually
-# use is pinned separately in ../rust-toolchain.toml; this field is the floor,
-# not the pin. Note no member opts in via `rust-version.workspace = true`, so
-# cargo enforces nothing here today — it is documentation plus the value
-# clippy's MSRV-gated lints read (which is what lets the `as_chunks` calls in
+# MSRV in our own dependency graph: 1.94, declared by tauri-plugin-dialog 2.9
+# and the tauri-plugin-fs it depends on. Tauri 2.13 itself (tauri,
+# tauri-utils, tauri-runtime*, wry, webkit2gtk) asks for 1.92, so the plugin
+# is what sets the floor. It was 1.88 until the Tauri 2.13 move (2026-12),
+# and 1.77.2 until 2026-08-20, which was fiction — 167 resolved deps already
+# demanded more, so a 1.77.2 build died in cargo before touching our code.
+# Re-derive it after a dependency train as the largest `rust_version` in
+# `cargo metadata --locked`. The toolchain CI and dev actually use is pinned
+# separately in ../rust-toolchain.toml; this field is the floor, not the pin.
+# Note no member opts in via `rust-version.workspace = true`, so cargo
+# enforces nothing here today — it is documentation plus the value clippy's
+# MSRV-gated lints read (which is what lets the `as_chunks` calls in
 # commands.rs / transit_pcap stand without an allow).
-rust-version = "1.88"
+rust-version = "1.94"
 authors = ["Transit Community Edition contributors"]
 license = "Apache-2.0"
 repository = "https://github.com/transit-community/transit"
@@ -64,8 +68,15 @@ anyhow = "1.0"
 # the deny.toml allowlist (MIT + Apache-2.0/MIT + Zlib transitives).
 fontdb = "0.23"
 
-# Tauri
-tauri = { version = "2.11.2" }
+# Tauri. The crate set (tauri, tauri-build, tauri-codegen, tauri-macros,
+# tauri-plugin, tauri-runtime, tauri-runtime-wry, tauri-utils) is tilde-pinned
+# to each other upstream and only resolves as a set, and `tauri` must sit on
+# the same major.minor as `@tauri-apps/api` in package.json — `tauri build`
+# refuses a mismatch, and `scripts/check-tauri-versions.mjs` fails CI on one.
+# Moving a minor: raise this floor and the `tauri-build` one below, then
+# `cargo update` the eight crates together, and move the npm side in the same
+# PR.
+tauri = { version = "2.13.1" }
 tauri-plugin-log = "2"
 # Clipboard plugin — mediates clipboard reads via the Rust process so
 # the macOS WKWebView clipboard-read permission gate doesn't silently
@@ -86,7 +97,11 @@ tauri-plugin-opener = "2"
 # message / ask). v6.3.0's `save_chat_snippet` also drives the Save
 # dialog RUST-side (DialogExt) — deliberately path-less IPC, see
 # chat_snippet.rs.
-tauri-plugin-dialog = "2"
+# The floor is 2.9 because nothing older resolves beside tauri 2.13: dialog
+# 2.8 reaches gtk-sys 0.18 through rfd 0.17, and tauri 2.13 brings gtk-sys
+# 0.19 — two crates cannot both `links = "gtk-3"`. Its npm twin
+# (`@tauri-apps/plugin-dialog`) has to sit on the same major.minor.
+tauri-plugin-dialog = "2.9"
 # Age (`age-encryption.org`) — modern symmetric/asymmetric file
 # encryption used by Phase 8b's encrypted session-export option.
 # Passphrase-encrypted files decrypt with `age -d` from the CLI.
@@ -253,7 +268,7 @@ name = "transit_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.6.1", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 serde.workspace = true

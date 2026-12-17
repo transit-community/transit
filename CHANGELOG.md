@@ -47,6 +47,9 @@ bumps the version files in lockstep.
 - **`cookie` 0.18.3** (RUSTSEC-2026-0594): nonce reuse in private cookies
   after `fork()`. It reaches the tree through Tauri; Transit uses no
   private cookie jar.
+- **`glib` 0.22.11** (from 0.18.5, with the Tauri 2.13 update below; Linux
+  builds only): RUSTSEC-2024-0429, undefined behaviour in the iterators of
+  `glib::VariantStrIter`.
 - Replaced yanked releases: `serde`, `serde_core` and `serde_derive`
   1.0.230, `pin-project-lite` 0.2.19.
 - **Build tooling only:** `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m,
@@ -67,10 +70,29 @@ bumps the version files in lockstep.
   patch updates, including Vite 8.4.0, ESLint 10.16.0 and TanStack Query
   5.108.4), the monthly cargo group (`zeroize`, `anyhow`, `regex`,
   `bytes`, `uuid`, `rand`, `trybuild`), and the CI `install-action` pin.
-- **Tauri stays on 2.12.** Tauri 2.13 raises its minimum Rust version and
-  changes the Linux webview crates, and its npm packages and crates have
-  to move together, so it is left for a change of its own. Dependabot now
-  holds `@tauri-apps/api` and `@tauri-apps/cli` below 2.13 until then.
+- **Tauri 2.13** (from 2.12), crates and npm packages in one step: `tauri`
+  2.13.1 with `wry` 0.58 and `tao` 0.38, `@tauri-apps/api` 2.13.0 and
+  `@tauri-apps/cli` 2.13.1. The dialog plugin moves to 2.9.0 on both
+  sides, because 2.8 does not resolve beside Tauri 2.13. On Linux the
+  webview crates are now `gtk` 0.19 and `webkit2gtk` 3. They still bind
+  GTK 3 and WebKitGTK 4.1, so the system packages needed to build and to
+  run Transit, and the dependencies the `.deb` and `.rpm` declare, are the
+  same as before.
+- **The `.deb` and `.rpm` carry one new file.** Tauri's bundler now adds a
+  prebuilt GStreamer plugin, `libgsttauriasset.so`, to both. It lets
+  audio and video elements play files served by Tauri's asset protocol.
+  Transit does not enable that protocol, so the app never loads the
+  plugin. `docs/security/licenses.md` has the details.
+- **Building from source needs Rust 1.94** (was 1.88): Tauri 2.13 asks for
+  1.92 and its dialog plugin for 1.94. The toolchain the project builds
+  with stays pinned at 1.98.0.
+- Eleven `cargo deny` ignores are removed: the ten gtk3-rs "unmaintained"
+  notices, which RustSec withdrew, and `proc-macro-error`, which is no
+  longer in the tree.
+- CI now fails a pull request that leaves a Tauri crate and its npm
+  package on different minor versions, which `tauri build` refuses at
+  release time. Dependabot holds `@tauri-apps/api` and `@tauri-apps/cli`
+  below 2.14 until the crates move with them.
 
 ## [6.5.12] - 2026-11-14
 
