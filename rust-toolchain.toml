@@ -15,9 +15,9 @@
 # branch — the point is that toolchain churn is legible on its own.
 #
 # NOT THE SAME AS THE MSRV. `src-tauri/Cargo.toml`'s `rust-version` is the
-# oldest toolchain we build on (1.88, set by our dependency graph). This is the
-# one we actually use. The floor may sit below the pin; it must never sit above
-# it.
+# oldest toolchain we build on (1.94, set by our dependency graph: Tauri 2.13
+# needs 1.92 and its dialog plugin 1.94). This is the one we actually use. The
+# floor may sit below the pin; it must never sit above it.
 #
 # `components` is load-bearing: CI's rustup step primes `stable`, so on any day
 # where stable has moved past the pin, rustup fetches the pinned toolchain on

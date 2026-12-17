@@ -232,6 +232,19 @@ jobs:
       - name: npm ci
         run: npm ci
 
+      # `tauri build` refuses to run when a Tauri crate and its npm package
+      # sit on different major.minor ("Found version mismatched Tauri
+      # packages"): `tauri` against `@tauri-apps/api`, and each
+      # `tauri-plugin-<x>` against `@tauri-apps/plugin-<x>`. Nothing on a PR
+      # runs `tauri build` — only release.yml does — so without this step a
+      # one-sided bump is green here and red at tag time. Dependabot proposed
+      # exactly that in December 2026 (npm 2.13 against crate 2.12). The
+      # script reads the two lockfiles and nothing else; Linux-only because
+      # the answer cannot differ by OS.
+      - name: Tauri crate / npm version lockstep
+        if: matrix.name == 'ubuntu-latest'
+        run: node scripts/check-tauri-versions.mjs
+
       # The macOS runner has intermittently lost `$HOME/.cargo/bin` from
       # PATH between `dtolnay/rust-toolchain` and the cargo-using steps
       # below. Re-export it once so every subsequent cargo step sees the
