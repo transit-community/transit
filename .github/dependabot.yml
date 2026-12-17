@@ -72,14 +72,18 @@ updates:
       # The Tauri npm packages must sit on the same major.minor as the
       # `tauri` crate: `tauri build` refuses a mismatch ("Found version
       # mismatched Tauri packages"), and PR CI never runs `tauri build`, so
-      # a lone npm bump is green here and red at release time. Dependabot
-      # cannot move the crate side (tauri, tauri-build, tauri-utils,
-      # tauri-runtime* are tilde-pinned to each other and only resolve as a
-      # set), so it proposed npm 2.13 against crate 2.12 (Dec 2026).
-      # Tauri 2.13 also raises the MSRV to 1.92 and moves wry/tao and the
-      # Linux gtk/webkit2gtk crates. Take it as one lockstep PR, both
-      # sides, then raise this bound to the next minor.
+      # a lone npm bump would be green on the PR and red at release time.
+      # Dependabot cannot move the crate side (tauri, tauri-build,
+      # tauri-utils, tauri-runtime* are tilde-pinned to each other and only
+      # resolve as a set), so it proposed npm 2.13 against crate 2.12
+      # (Dec 2026). Both sides are on 2.13 now. Take the next minor as one
+      # lockstep PR — crates and npm, plus any plugin whose crate and
+      # `@tauri-apps/plugin-*` package have to move with it — read its
+      # release notes for MSRV and Linux webview-crate changes, then raise
+      # this bound to the minor after. `scripts/check-tauri-versions.mjs`
+      # (the "Tauri crate / npm version lockstep" CI step) fails any PR
+      # that leaves a pair mismatched, however it arrives.
       - dependency-name: "@tauri-apps/api"
-        versions: [">= 2.13"]
+        versions: [">= 2.14"]
       - dependency-name: "@tauri-apps/cli"
-        versions: [">= 2.13"]
+        versions: [">= 2.14"]

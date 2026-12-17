@@ -145,8 +145,6 @@ RUSTSEC ID + a one-line justification:
 
 | RUSTSEC ID | Crate | Status |
 |---|---|---|
-| RUSTSEC-2024-0370 | `proc-macro-error` | unmaintained; transitive via tauri-build / wry |
-| RUSTSEC-2024-0411 .. 0420 | gtk3-rs family | Linux WebKitGTK stack; awaiting Tauri to migrate to gtk4-rs |
 | RUSTSEC-2025-0075 | `unic-char-range` | unmaintained; transitive via tauri-utils |
 | RUSTSEC-2025-0080 | `unic-common` | unmaintained; transitive |
 | RUSTSEC-2025-0081 | `unic-char-property` | unmaintained; transitive |
@@ -163,6 +161,36 @@ generated from `cargo about generate` + `license-checker-rseidelsohn
 --customPath` output. Notice and license texts for every direct +
 transitive dep are concatenated. CI will fail the release job if the
 generation step misses a dep that appears in the lockfile.
+
+## Prebuilt GStreamer plugin in the `.deb` and `.rpm` (Tauri 2.13)
+
+Since Tauri 2.13 (tauri-bundler 2.11) every `.deb` and `.rpm` contains one
+binary that Transit does not compile: `libgsttauriasset.so`, installed
+under `/usr/lib/<productName>/gstreamer-1.0/`. The bundler adds it
+unconditionally and has no switch to leave it out. The AppImage, the macOS
+`.dmg` and the Windows installers do not contain it (the AppImage would
+only with `bundleMediaFramework`, which Transit does not set).
+
+| | |
+|---|---|
+| What it is | A GStreamer source element that lets WebKitGTK's `<audio>` / `<video>` read `asset://` URLs. |
+| Upstream | https://github.com/tauri-apps/tauri-gstreamer-plugin, release `gst-plugin-tauri-v0.0.2` |
+| Licence | MIT OR Apache-2.0 (`Cargo.toml` `license` field and both licence files, read 2026-12-16) |
+| Statically linked into it | `gstreamer` / `gstreamer-base` 0.25 (MIT OR Apache-2.0), `percent-encoding` (MIT OR Apache-2.0) and their gtk-rs-core dependencies (MIT). It links the system's GStreamer and GLib dynamically; neither is shipped. |
+| Where the binary comes from | It is embedded in the `@tauri-apps/cli` 2.13.1 npm package, which `package-lock.json` pins by integrity hash. CLI 2.13.0 downloaded it from GitHub at bundle time instead — do not build releases with 2.13.0. |
+
+**Transit never loads it.** The Tauri runtime adds that directory to
+`GST_PLUGIN_PATH`, and `asset` to the URI schemes WebKit hands to
+GStreamer, only when the `tauri` crate is built with its `protocol-asset`
+feature. `src-tauri/Cargo.toml` does not enable that feature, so in an
+installed Transit the file is never opened. Enabling `protocol-asset`
+later would make it live code and needs a review of its own: by upstream's
+own description the plugin reads the requested file itself, without going
+through the asset protocol handler and its scope.
+
+`scripts/no-phone-home-scan.sh` scans `transit_app`, not this file. Re-read
+this section whenever `@tauri-apps/cli` moves: check that the plugin is
+still embedded rather than downloaded, and which release it is.
 
 ## Bundled fonts (v6.1.0)
 
