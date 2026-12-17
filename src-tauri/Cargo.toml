@@ -91,10 +91,12 @@ tauri-plugin-dialog = "2"
 # encryption used by Phase 8b's encrypted session-export option.
 # Passphrase-encrypted files decrypt with `age -d` from the CLI.
 # MIT OR Apache-2.0.
-# Held at 0.11 in the monthly cargo bump: age 0.12 pulls ml-kem 0.2.1,
-# which fails to compile against the tree's kem 0.3.0 (russh's ML-KEM KEX).
-# Revisit when age's ml-kem dep aligns with kem 0.3.
-age = "0.11"
+# Moved 0.11 → 0.13 in the December 2026 train. 0.12 was skipped: it pulled
+# ml-kem 0.2.1, which did not compile against the tree's kem 0.3.0 (russh's
+# ML-KEM KEX); 0.13 is on ml-kem 0.3. The move also takes x25519-dalek to 3
+# and so drops curve25519-dalek 4.1.3, which has no patched 4.x release for
+# RUSTSEC-2026-0620. The passphrase (scrypt) file format is unchanged.
+age = "0.13"
 
 # Inventory + parsing
 toml = "1.1"

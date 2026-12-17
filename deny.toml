@@ -49,11 +49,6 @@ ignore = [
     "RUSTSEC-2025-0100",  # unic-ucd-ident
     # proc-macro-error — unmaintained, transitive via tauri-build / wry / tao.
     "RUSTSEC-2024-0370",
-    # proc-macro-error2 — the maintained fork above is now unmaintained too
-    # (author confirmed 2026-06). Build-time proc-macro only, transitive via
-    # age → i18n-embed-fl. No safe upgrade exists; remove when age /
-    # i18n-embed-fl migrate (re-check at the next `age` version bump).
-    "RUSTSEC-2026-0173",
     # serial 0.4 — unmaintained (2017), non-optional transitive of
     # portable-pty 0.8.1, which transit_localpty PINS deliberately:
     # portable-pty 0.9.0 added PSUEDOCONSOLE_INHERIT_CURSOR to its ConPTY
@@ -78,18 +73,6 @@ ignore = [
     "RUSTSEC-2024-0418",
     "RUSTSEC-2024-0419",
     "RUSTSEC-2024-0420",
-    # rsa crate Marvin-attack timing sidechannel on private-key
-    # operations. Pulled in transitively via russh → ssh-key → rsa.
-    # (russh 0.61 replaced its bundled internal-russh-forked-ssh-key
-    # with the upstream RustCrypto `ssh-key` crate; the `rsa`
-    # transitive dep — and therefore this advisory — is unchanged by
-    # that swap.) We're an SSH client that only does public-key
-    # VERIFICATION (host-key check); we don't sign with RSA private
-    # keys in-process. Future SshKey backend (Phase 2a.1) routes
-    # through ssh-agent for signing, not the rsa crate. Re-evaluate
-    # when the `rsa` crate ships a Marvin-hardened (constant-time)
-    # release, or at Phase 9 hardening.
-    "RUSTSEC-2023-0071",
     # ttf-parser — unmaintained (author stepped back from his Rust font
     # crates; RUSTSEC-2026-0192). Transitive via fontdb (src/fonts.rs
     # read-only OS monospace-font enumeration for the terminal font picker).

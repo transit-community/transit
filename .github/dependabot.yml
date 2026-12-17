@@ -33,11 +33,6 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # age 0.12 pulls ml-kem ^0.2 → kem ^0.3.0-pre.0, which resolves to
-      # kem 0.3.0 final and does not compile (found Oct 2026). Lift when
-      # age's ml-kem dependency reaches 0.3.
-      - dependency-name: "age"
-        versions: [">= 0.12"]
       # keyring 4 is a redesign: the API moved to keyring-core and every
       # platform store (apple-native, windows-native, linux-native) into a
       # crate of its own, so the feature names transit_auth selects no longer
@@ -74,3 +69,17 @@ updates:
       # Lift once `npm view typescript-eslint peerDependencies` admits 7.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The Tauri npm packages must sit on the same major.minor as the
+      # `tauri` crate: `tauri build` refuses a mismatch ("Found version
+      # mismatched Tauri packages"), and PR CI never runs `tauri build`, so
+      # a lone npm bump is green here and red at release time. Dependabot
+      # cannot move the crate side (tauri, tauri-build, tauri-utils,
+      # tauri-runtime* are tilde-pinned to each other and only resolve as a
+      # set), so it proposed npm 2.13 against crate 2.12 (Dec 2026).
+      # Tauri 2.13 also raises the MSRV to 1.92 and moves wry/tao and the
+      # Linux gtk/webkit2gtk crates. Take it as one lockstep PR, both
+      # sides, then raise this bound to the next minor.
+      - dependency-name: "@tauri-apps/api"
+        versions: [">= 2.13"]
+      - dependency-name: "@tauri-apps/cli"
+        versions: [">= 2.13"]

@@ -141,8 +141,8 @@ async fn lookup_scrollback(
 /// via `age -d file.age` from the CLI).
 ///
 /// `SecretString::from(String)` is the secrecy-0.10 constructor that
-/// `age` 0.11 takes. age 0.11 tracks secrecy 0.10 — the same major as
-/// the workspace's `transit_auth` — so the two no longer coexist as
+/// `age` takes. age (0.11 through 0.13) tracks secrecy 0.10 — the same
+/// major as the workspace's `transit_auth` — so the two do not coexist as
 /// separate versions in the dep graph; cargo dedupes them.
 fn encrypt_with_age_passphrase(text: &str, passphrase: String) -> std::io::Result<Vec<u8>> {
     let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(passphrase));
@@ -206,7 +206,7 @@ mod tests {
         let passphrase = String::from("test-only-passphrase");
         let cipher = encrypt_with_age_passphrase(plaintext, passphrase.clone()).unwrap();
 
-        // age 0.11's Decryptor::new returns a struct (not the old
+        // Since age 0.11, Decryptor::new returns a struct (not the old
         // Recipients/Passphrase enum). A passphrase file decrypts with
         // a scrypt::Identity; is_scrypt() confirms the header is
         // passphrase-based rather than a recipients header.

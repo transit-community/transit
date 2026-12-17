@@ -189,7 +189,7 @@ jobs:
           cache-on-failure: true
 
       - name: Install cargo-deny
-        uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-deny
 
@@ -317,8 +317,34 @@ jobs:
         # has every dep available — keeping that path future-proofs
         # against new integration-tests-feature tests in other
         # crates.
+        #
+        # The BUILD is retried; the test run is not. Building the image
+        # reaches three services this job does not control — Docker Hub
+        # (base image), the Ubuntu archive (apt inside the image) and
+        # rustup — and nothing is cached between runs. On 2026-12-16 the
+        # same PR lost this step twice in a row to two of them: a 429
+        # from Docker Hub's token endpoint, then an apt index caught
+        # mid-mirror-sync ("File has unexpected size"). Three attempts
+        # with a 30 s then 60 s pause cost at most ~6 minutes of the
+        # 15-minute budget (the whole step normally takes under 2). A
+        # failing TEST still fails the step on its first run: only the
+        # image build sits inside the loop.
         run: |
-          docker build -t transit-keyring-ci ci/keyring-linux/
+          built=0
+          for attempt in 1 2 3; do
+            if docker build -t transit-keyring-ci ci/keyring-linux/; then
+              built=1
+              break
+            fi
+            echo "::warning::keyring CI image build failed (attempt ${attempt} of 3)"
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 30))
+            fi
+          done
+          if [ "$built" -ne 1 ]; then
+            echo "::error::keyring CI image build failed 3 times; see the build output above"
+            exit 1
+          fi
           docker run --rm \
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
